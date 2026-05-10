@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Álbum Copa 2026</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; background: #f3f4f6; min-height: 100vh; }
+    #app { max-width: 700px; margin: 0 auto; padding: 1rem; }
+
+    .header { text-align: center; margin-bottom: 24px; }
+    .header .trophy { font-size: 32px; }
+    .header h1 { font-size: 22px; font-weight: 700; color: #111827; margin: 4px 0 2px; }
+    .header p { font-size: 13px; color: #6B7280; }
+
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+    .stat-card { background: #F9FAFB; border-radius: 12px; padding: 12px; text-align: center; border: 1px solid #E5E7EB; }
+    .stat-value { font-size: 20px; font-weight: 700; }
+    .stat-label { font-size: 11px; color: #9CA3AF; margin-top: 2px; }
+
+    .progress-bar-wrap { background: #E5E7EB; border-radius: 10px; height: 10px; overflow: hidden; margin-bottom: 20px; }
+    .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #22C55E, #3B82F6); border-radius: 10px; transition: width 0.4s; }
+
+    .filters { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .filters input { flex: 1; min-width: 160px; padding: 8px 12px; border-radius: 10px; border: 1px solid #D1D5DB; font-size: 14px; outline: none; }
+    .filters select { padding: 8px 12px; border-radius: 10px; border: 1px solid #D1D5DB; font-size: 13px; background: white; cursor: pointer; }
+
+    .teams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+    .team-card {
+      border-radius: 14px; padding: 14px 10px; cursor: pointer; text-align: center;
+      transition: transform 0.15s, box-shadow 0.15s; position: relative; border: 1px solid;
+    }
+    .team-card:hover { transform: scale(1.03); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .team-flag { font-size: 32px; margin-bottom: 6px; }
+    .team-name { font-size: 12px; font-weight: 600; color: #111827; line-height: 1.3; margin-bottom: 6px; }
+    .team-progress-wrap { background: rgba(255,255,255,0.6); border-radius: 6px; height: 5px; overflow: hidden; }
+    .team-progress-fill { height: 100%; border-radius: 6px; transition: width 0.3s; }
+    .team-pct { font-size: 10px; color: #9CA3AF; margin-top: 4px; }
+    .team-badge {
+      position: absolute; top: 6px; right: 8px;
+      background: #EF4444; color: white; font-size: 10px; font-weight: 700;
+      border-radius: 20px; padding: 1px 6px; min-width: 18px;
+    }
+    .team-done { position: absolute; top: 6px; right: 8px; font-size: 14px; }
+
+    .empty { text-align: center; padding: 2rem; color: #9CA3AF; font-size: 14px; }
+    .footer { text-align: center; font-size: 11px; color: #D1D5DB; margin-top: 24px; }
+
+    /* Team detail view */
+    .back-btn {
+      display: flex; align-items: center; gap: 6px; background: none; border: none;
+      cursor: pointer; color: #6B7280; font-size: 14px; padding: 4px 0; margin-bottom: 16px;
+    }
+    .team-header { border-radius: 16px; padding: 1.25rem; margin-bottom: 20px; }
+    .team-header-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .team-header-flag { font-size: 40px; }
+    .team-header-name { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+    .team-header-badge { font-size: 12px; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+    .team-header-pct { margin-left: auto; text-align: right; }
+    .team-header-pct-num { font-size: 28px; font-weight: 700; }
+    .team-header-pct-label { font-size: 12px; opacity: 0.7; }
+    .team-progress-bar-wrap { background: rgba(255,255,255,0.5); border-radius: 8px; height: 8px; overflow: hidden; }
+    .team-progress-bar-fill { height: 100%; border-radius: 8px; transition: width 0.3s; }
+    .team-counts { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; opacity: 0.8; }
+
+    .sticker-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .sticker-controls p { font-size: 14px; color: #6B7280; }
+    .btn-toggle-all { font-size: 12px; padding: 4px 12px; border-radius: 8px; border: 1px solid #D1D5DB; background: white; cursor: pointer; color: #374151; }
+
+    .stickers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px; }
+    .sticker-btn {
+      border-radius: 10px; padding: 10px 6px; cursor: pointer;
+      transition: all 0.15s; text-align: center; position: relative;
+      border: 1px solid #E5E7EB; background: #F9FAFB;
+    }
+    .sticker-btn.missing { border: 2px solid #EF4444; background: #FEF2F2; }
+    .sticker-num { font-size: 20px; font-weight: 700; color: #374151; }
+    .sticker-btn.missing .sticker-num { color: #EF4444; }
+    .sticker-dot {
+      position: absolute; top: 4px; right: 4px; width: 14px; height: 14px;
+      border-radius: 50%; background: #22C55E;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9px; color: white; font-weight: 700;
+    }
+    .sticker-dot.missing { background: #EF4444; }
+  </style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const TEAMS = [
+  { name: "Brasil", flag: "🇧🇷", confederation: "CONMEBOL" },
+  { name: "Argentina", flag: "🇦🇷", confederation: "CONMEBOL" },
+  { name: "Uruguai", flag: "🇺🇾", confederation: "CONMEBOL" },
+  { name: "Colômbia", flag: "🇨🇴", confederation: "CONMEBOL" },
+  { name: "Equador", flag: "🇪🇨", confederation: "CONMEBOL" },
+  { name: "Venezuela", flag: "🇻🇪", confederation: "CONMEBOL" },
+  { name: "França", flag: "🇫🇷", confederation: "UEFA" },
+  { name: "Alemanha", flag: "🇩🇪", confederation: "UEFA" },
+  { name: "Espanha", flag: "🇪🇸", confederation: "UEFA" },
+  { name: "Portugal", flag: "🇵🇹", confederation: "UEFA" },
+  { name: "Inglaterra", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", confederation: "UEFA" },
+  { name: "Holanda", flag: "🇳🇱", confederation: "UEFA" },
+  { name: "Bélgica", flag: "🇧🇪", confederation: "UEFA" },
+  { name: "Croácia", flag: "🇭🇷", confederation: "UEFA" },
+  { name: "Suíça", flag: "🇨🇭", confederation: "UEFA" },
+  { name: "Áustria", flag: "🇦🇹", confederation: "UEFA" },
+  { name: "Hungria", flag: "🇭🇺", confederation: "UEFA" },
+  { name: "Eslovênia", flag: "🇸🇮", confederation: "UEFA" },
+  { name: "Escócia", flag: "🏴󠁧󠁢󠁳󠁣󠁴󠁿", confederation: "UEFA" },
+  { name: "Ucrânia", flag: "🇺🇦", confederation: "UEFA" },
+  { name: "Rep. Tcheca", flag: "🇨🇿", confederation: "UEFA" },
+  { name: "Turquia", flag: "🇹🇷", confederation: "UEFA" },
+  { name: "Suécia", flag: "🇸🇪", confederation: "UEFA" },
+  { name: "Bósnia-Herz.", flag: "🇧🇦", confederation: "UEFA" },
+  { name: "Geórgia", flag: "🇬🇪", confederation: "UEFA" },
+  { name: "Albânia", flag: "🇦🇱", confederation: "UEFA" },
+  { name: "Estados Unidos", flag: "🇺🇸", confederation: "CONCACAF" },
+  { name: "México", flag: "🇲🇽", confederation: "CONCACAF" },
+  { name: "Canadá", flag: "🇨🇦", confederation: "CONCACAF" },
+  { name: "Jamaica", flag: "🇯🇲", confederation: "CONCACAF" },
+  { name: "Panamá", flag: "🇵🇦", confederation: "CONCACAF" },
+  { name: "Honduras", flag: "🇭🇳", confederation: "CONCACAF" },
+  { name: "Curaçao", flag: "🇨🇼", confederation: "CONCACAF" },
+  { name: "Haiti", flag: "🇭🇹", confederation: "CONCACAF" },
+  { name: "Marrocos", flag: "🇲🇦", confederation: "CAF" },
+  { name: "Senegal", flag: "🇸🇳", confederation: "CAF" },
+  { name: "Egito", flag: "🇪🇬", confederation: "CAF" },
+  { name: "África do Sul", flag: "🇿🇦", confederation: "CAF" },
+  { name: "Tunísia", flag: "🇹🇳", confederation: "CAF" },
+  { name: "Mali", flag: "🇲🇱", confederation: "CAF" },
+  { name: "Gana", flag: "🇬🇭", confederation: "CAF" },
+  { name: "RD Congo", flag: "🇨🇩", confederation: "CAF" },
+  { name: "Benin", flag: "🇧🇯", confederation: "CAF" },
+  { name: "Japão", flag: "🇯🇵", confederation: "AFC" },
+  { name: "Coreia do Sul", flag: "🇰🇷", confederation: "AFC" },
+  { name: "Austrália", flag: "🇦🇺", confederation: "AFC" },
+  { name: "Irã", flag: "🇮🇷", confederation: "AFC" },
+  { name: "Iraque", flag: "🇮🇶", confederation: "AFC" },
+  { name: "Nova Zelândia", flag: "🇳🇿", confederation: "OFC" },
+];
+
+const CONFED_COLORS = {
+  CONMEBOL: { bg: "#FFF7E6", border: "#F59E0B", text: "#92400E", badge: "#FDE68A" },
+  UEFA:     { bg: "#EFF6FF", border: "#3B82F6", text: "#1E3A8A", badge: "#DBEAFE" },
+  CONCACAF: { bg: "#F0FDF4", border: "#22C55E", text: "#14532D", badge: "#DCFCE7" },
+  CAF:      { bg: "#FFF1F2", border: "#F43F5E", text: "#881337", badge: "#FFE4E6" },
+  AFC:      { bg: "#FAF5FF", border: "#A855F7", text: "#581C87", badge: "#F3E8FF" },
+  OFC:      { bg: "#F0FDFA", border: "#14B8A6", text: "#134E4A", badge: "#CCFBF1" },
+};
+
+const CONFED_LABELS = {
+  CONMEBOL: "América do Sul",
+  UEFA: "Europa",
+  CONCACAF: "América do Norte/Central",
+  CAF: "África",
+  AFC: "Ásia",
+  OFC: "Oceania",
+};
+
+const STICKERS_PER_TEAM = 20;
+const SPECIAL_STICKERS = 60;
+const TOTAL_STICKERS = 980;
+
+// State
+let missingMap = {};
+try { missingMap = JSON.parse(localStorage.getItem("albumCopa2026") || "{}"); } catch {}
+let selectedTeam = null;
+let search = "";
+let confedFilter = "Todas";
+
+function save() {
+  try { localStorage.setItem("albumCopa2026", JSON.stringify(missingMap)); } catch {}
+}
+
+function getMissingCount(name) { return (missingMap[name] || []).length; }
+function getProgress(name) { return Math.round(((STICKERS_PER_TEAM - getMissingCount(name)) / STICKERS_PER_TEAM) * 100); }
+function getTotalMissing() { return TEAMS.reduce((a, t) => a + getMissingCount(t.name), 0); }
+function getTotalCollected() { return TEAMS.reduce((a, t) => a + (STICKERS_PER_TEAM - getMissingCount(t.name)), 0) + SPECIAL_STICKERS; }
+function getGlobalProgress() { return Math.round((getTotalCollected() / TOTAL_STICKERS) * 100); }
+
+function toggleSticker(teamName, id) {
+  const set = new Set(missingMap[teamName] || []);
+  if (set.has(id)) set.delete(id); else set.add(id);
+  missingMap[teamName] = Array.from(set);
+  save();
+  render();
+}
+
+function toggleAll(teamName) {
+  const allIds = Array.from({ length: STICKERS_PER_TEAM }, (_, i) => i + 1);
+  const set = new Set(missingMap[teamName] || []);
+  const allMissing = allIds.every(id => set.has(id));
+  missingMap[teamName] = allMissing ? [] : allIds;
+  save();
+  render();
+}
+
+function renderTeamDetail(team) {
+  const c = CONFED_COLORS[team.confederation];
+  const missing = new Set(missingMap[team.name] || []);
+  const pct = getProgress(team.name);
+  const allMissing = Array.from({ length: STICKERS_PER_TEAM }, (_, i) => i + 1).every(id => missing.has(id));
+
+  let stickersHTML = "";
+  for (let i = 1; i <= STICKERS_PER_TEAM; i++) {
+    const isMissing = missing.has(i);
+    stickersHTML += `
+      <button class="sticker-btn${isMissing ? " missing" : ""}" onclick="toggleSticker('${team.name}', ${i})">
+        <div class="sticker-num">${i}</div>
+        <div class="sticker-dot${isMissing ? " missing" : ""}">${isMissing ? "✗" : "✓"}</div>
+      </button>`;
+  }
+
+  return `
+    <button class="back-btn" onclick="goBack()">← Voltar para o álbum</button>
+    <div class="team-header" style="background:${c.bg};border:1px solid ${c.border}">
+      <div class="team-header-top">
+        <span class="team-header-flag">${team.flag}</span>
+        <div>
+          <div class="team-header-name" style="color:${c.text}">${team.name}</div>
+          <span class="team-header-badge" style="background:${c.badge};color:${c.text}">${CONFED_LABELS[team.confederation]}</span>
+        </div>
+        <div class="team-header-pct">
+          <div class="team-header-pct-num" style="color:${c.text}">${pct}%</div>
+          <div class="team-header-pct-label" style="color:${c.text}">completo</div>
+        </div>
+      </div>
+      <div class="team-progress-bar-wrap">
+        <div class="team-progress-bar-fill" style="width:${pct}%;background:${c.border}"></div>
+      </div>
+      <div class="team-counts" style="color:${c.text}">
+        <span>${STICKERS_PER_TEAM - missing.size} coletadas</span>
+        <span>${missing.size} faltando</span>
+      </div>
+    </div>
+    <div class="sticker-controls">
+      <p>Clique para marcar como <strong style="color:#EF4444">faltando</strong></p>
+      <button class="btn-toggle-all" onclick="toggleAll('${team.name}')">
+        ${allMissing ? "Marcar todas como coletadas" : "Marcar todas como faltando"}
+      </button>
+    </div>
+    <div class="stickers-grid">${stickersHTML}</div>
+  `;
+}
+
+function renderHome() {
+  const gp = getGlobalProgress();
+  const collected = getTotalCollected();
+  const missing = getTotalMissing();
+
+  const filtered = TEAMS.filter(t => {
+    const matchSearch = t.name.toLowerCase().includes(search.toLowerCase());
+    const matchConfed = confedFilter === "Todas" || t.confederation === confedFilter;
+    return matchSearch && matchConfed;
+  });
+
+  const confedOptions = ["Todas", "CONMEBOL", "UEFA", "CONCACAF", "CAF", "AFC", "OFC"]
+    .map(c => `<option value="${c}"${confedFilter === c ? " selected" : ""}>${c === "Todas" ? "Todas as confederações" : CONFED_LABELS[c] || c}</option>`)
+    .join("");
+
+  let teamsHTML = "";
+  for (const team of filtered) {
+    const mc = getMissingCount(team.name);
+    const pct = getProgress(team.name);
+    const c = CONFED_COLORS[team.confederation];
+    const bgColor = mc > 0 ? c.bg : "#F0FDF4";
+    const borderColor = mc > 0 ? c.border : "#86EFAC";
+    const badgeHTML = mc > 0
+      ? `<div class="team-badge">-${mc}</div>`
+      : `<div class="team-done">✅</div>`;
+    const progressColor = pct === 100 ? "#22C55E" : c.border;
+
+    teamsHTML += `
+      <button class="team-card" style="background:${bgColor};border-color:${borderColor}" onclick="selectTeam('${team.name}')">
+        ${badgeHTML}
+        <div class="team-flag">${team.flag}</div>
+        <div class="team-name">${team.name}</div>
+        <div class="team-progress-wrap">
+          <div class="team-progress-fill" style="width:${pct}%;background:${progressColor}"></div>
+        </div>
+        <div class="team-pct">${pct}% completo</div>
+      </button>`;
+  }
+
+  const emptyHTML = filtered.length === 0
+    ? `<div class="empty">Nenhuma seleção encontrada para "${search}"</div>`
+    : "";
+
+  return `
+    <div class="header">
+      <div class="trophy">🏆</div>
+      <h1>Álbum Copa 2026</h1>
+      <p>48 seleções · 980 figurinhas</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-value" style="color:#22C55E">${collected}</div><div class="stat-label">Coletadas</div></div>
+      <div class="stat-card"><div class="stat-value" style="color:#EF4444">${missing}</div><div class="stat-label">Faltando</div></div>
+      <div class="stat-card"><div class="stat-value" style="color:#3B82F6">${gp}%</div><div class="stat-label">Progresso</div></div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" style="width:${gp}%"></div>
+    </div>
+    <div class="filters">
+      <input type="text" placeholder="🔍 Buscar seleção..." value="${search}" oninput="onSearch(this.value)" />
+      <select onchange="onConfedChange(this.value)">${confedOptions}</select>
+    </div>
+    <div class="teams-grid">${teamsHTML}${emptyHTML}</div>
+    <p class="footer">Dados salvos no seu navegador · Copa do Mundo 2026 – EUA, México e Canadá</p>
+  `;
+}
+
+function render() {
+  const app = document.getElementById("app");
+  app.innerHTML = selectedTeam ? renderTeamDetail(selectedTeam) : renderHome();
+}
+
+function selectTeam(name) {
+  selectedTeam = TEAMS.find(t => t.name === name);
+  render();
+  window.scrollTo(0, 0);
+}
+
+function goBack() {
+  selectedTeam = null;
+  render();
+  window.scrollTo(0, 0);
+}
+
+function onSearch(val) {
+  search = val;
+  render();
+}
+
+function onConfedChange(val) {
+  confedFilter = val;
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
